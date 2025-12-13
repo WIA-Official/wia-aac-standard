@@ -30,6 +30,20 @@ from .transport import (
     MockTransport,
 )
 
+# Output (Phase 4)
+from .output import (
+    OutputType,
+    OutputState,
+    OutputOptions,
+    OutputError,
+    OutputErrorCode,
+    IOutputAdapter,
+    MockTTSAdapter,
+    MockSignLanguageAdapter,
+    MockBrailleAdapter,
+    OutputManager,
+)
+
 __version__ = "1.0.0"
 __author__ = "WIA / SmileStory Inc."
 __license__ = "MIT"
@@ -66,6 +80,17 @@ __all__ = [
     "ITransport",
     "TransportState",
     "MockTransport",
+    # Output (Phase 4)
+    "OutputType",
+    "OutputState",
+    "OutputOptions",
+    "OutputError",
+    "OutputErrorCode",
+    "IOutputAdapter",
+    "MockTTSAdapter",
+    "MockSignLanguageAdapter",
+    "MockBrailleAdapter",
+    "OutputManager",
     # Version
     "__version__"
 ]

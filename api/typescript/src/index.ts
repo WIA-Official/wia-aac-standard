@@ -37,6 +37,9 @@ export * from './protocol';
 // Transport (Phase 3)
 export * from './transport';
 
+// Output (Phase 4)
+export * from './output';
+
 // Version
 export const VERSION = '1.0.0';
 
