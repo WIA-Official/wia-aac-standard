@@ -1,0 +1,191 @@
+# WIA AAC Standard
+
+**Open Standard for Augmentative and Alternative Communication (AAC)**
+
+> Sensor Interface Protocol & API Specification
+
+---
+
+<div align="center">
+
+🤟 **Part of WIA Accessibility Ecosystem**
+
+[ISP](https://wia.live/isp) • [WIA Braille](https://wia.live/wia-braille) • [WIA Talk](https://wia.live/wia-talk)
+
+---
+
+**弘益人間 (홍익인간)** - *널리 인간을 이롭게*
+
+</div>
+
+---
+
+## 🌍 Overview
+
+WIA AAC Standard는 전 세계 AAC(보완대체의사소통) 기기의 센서 인터페이스를 통합하는 오픈 표준입니다.
+
+### 문제 (Problem)
+
+```
+현재 AAC 시장:
+- 각 회사마다 다른 센서 규격
+- 소프트웨어 간 호환 불가
+- 기기 교체 시 처음부터 다시 설정
+- 표준 없음 → 개발 비용 증가 → 가격 상승 → 접근성 저하
+```
+
+### 해결 (Solution)
+
+```
+WIA AAC Standard:
+- 센서 신호 포맷 표준화
+- API 인터페이스 통일
+- 통신 프로토콜 규격화
+- WIA 생태계 연동 (ISP, WIA Braille, WIA Talk)
+```
+
+---
+
+## 🎯 Target Users
+
+| 사용자 | 혜택 |
+|--------|------|
+| **ALS/MND 환자** | 센서 교체해도 설정 유지 |
+| **AAC 기기 제조사** | 표준 따르면 생태계 자동 연동 |
+| **소프트웨어 개발사** | 모든 센서 호환 가능 |
+| **의료기관/복지시설** | 기기 호환으로 비용 절감 |
+| **정부/공공기관** | 국가 접근성 시스템 구축 기반 |
+
+---
+
+## 📊 Supported Input Methods
+
+| 입력 방식 | 설명 | 상태 |
+|----------|------|:----:|
+| Eye Tracking | 시선 추적 | 🔄 |
+| Switch | 스위치 (버튼) | 🔄 |
+| Muscle Sensor | 근육 신호 (EMG) | 🔄 |
+| Brain Interface | 뇌파 (EEG/BCI) | 🔄 |
+| Breath | 호흡/숨결 | 🔄 |
+| Touch | 터치 (제한적 움직임) | 🔄 |
+
+---
+
+## 🔗 WIA Ecosystem Integration
+
+```
+┌─────────────────────────────────────────────────────┐
+│                    AAC 사용자                        │
+│            (ALS, 뇌성마비, 사지마비 등)              │
+└─────────────────────────────────────────────────────┘
+                         │
+                    [센서 입력]
+                    눈/뺨/뇌파/숨
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────┐
+│              WIA AAC Standard                        │
+│         (Sensor Interface Protocol)                  │
+└─────────────────────────────────────────────────────┘
+                         │
+                    [텍스트 출력]
+                         │
+         ┌───────────────┼───────────────┐
+         ▼               ▼               ▼
+    ┌─────────┐    ┌─────────┐    ┌─────────┐
+    │   TTS   │    │   ISP   │    │   WIA   │
+    │  음성   │    │  수어   │    │ Braille │
+    │  출력   │    │ 아바타  │    │  점자   │
+    └─────────┘    └─────────┘    └─────────┘
+         │               │               │
+         ▼               ▼               ▼
+    비장애인          농인            맹인
+```
+
+---
+
+## 📁 Repository Structure
+
+```
+wia-aac-standard/
+├── README.md                 ← 현재 문서
+├── LICENSE                   ← MIT License
+├── CONTRIBUTING.md           ← 기여 가이드
+│
+├── docs/                     ← 기반 문서
+│   ├── ISP-SCIENTIFIC-FOUNDATION.md
+│   ├── WIA-BRAILLE-SCIENTIFIC-FOUNDATION.md
+│   ├── WIA-TALK-SCIENTIFIC-FOUNDATION.md
+│   └── WIA-AAC-OVERVIEW.md
+│
+├── spec/                     ← 표준 스펙 (Phase별)
+│   ├── PHASE-1-SIGNAL-FORMAT.md
+│   ├── PHASE-2-API-INTERFACE.md
+│   ├── PHASE-3-PROTOCOL.md
+│   └── PHASE-4-INTEGRATION.md
+│
+├── prompts/                  ← Claude Code 프롬프트
+│   ├── MASTER-PROMPT.md
+│   ├── PHASE-1-PROMPT.md
+│   ├── PHASE-2-PROMPT.md
+│   ├── PHASE-3-PROMPT.md
+│   └── PHASE-4-PROMPT.md
+│
+├── examples/                 ← 레퍼런스 구현
+│   ├── eye-tracker/
+│   ├── switch/
+│   ├── muscle-sensor/
+│   └── brain-interface/
+│
+└── api/                      ← API 구현
+    ├── core/
+    ├── adapters/
+    └── converters/
+```
+
+---
+
+## 🚀 Development Phases
+
+| Phase | 내용 | 상태 |
+|:-----:|------|:----:|
+| **1** | Signal Format Standard | 🔄 진행 중 |
+| **2** | API Interface Specification | ⏳ 예정 |
+| **3** | Communication Protocol | ⏳ 예정 |
+| **4** | WIA Ecosystem Integration | ⏳ 예정 |
+
+---
+
+## 📜 License
+
+MIT License
+
+Copyright (c) 2025 SmileStory Inc. / WIA (World Identity Authentication)
+
+**WIA AAC Standard는 인류의 것입니다. 특허 없음, 영원히 무료.**
+
+---
+
+## 🤝 Contributing
+
+기여를 환영합니다! [CONTRIBUTING.md](CONTRIBUTING.md)를 참조해주세요.
+
+---
+
+## 📞 Contact
+
+- **Organization**: 세계인증산업협회 (WIA) / SmileStory Inc.
+- **Website**: https://wia.live
+- **Email**: contact@wia.family
+
+---
+
+<div align="center">
+
+**弘益人間** - 널리 인간을 이롭게
+
+🤟
+
+© 2025 SmileStory Inc. / WIA
+
+</div>
