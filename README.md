@@ -62,12 +62,12 @@ WIA AAC Standard:
 
 | 입력 방식 | 설명 | 상태 |
 |----------|------|:----:|
-| Eye Tracking | 시선 추적 | 🔄 |
-| Switch | 스위치 (버튼) | 🔄 |
-| Muscle Sensor | 근육 신호 (EMG) | 🔄 |
-| Brain Interface | 뇌파 (EEG/BCI) | 🔄 |
-| Breath | 호흡/숨결 | 🔄 |
-| Touch | 터치 (제한적 움직임) | 🔄 |
+| Eye Tracking | 시선 추적 | ✅ |
+| Switch | 스위치 (버튼) | ✅ |
+| Muscle Sensor | 근육 신호 (EMG) | ✅ |
+| Brain Interface | 뇌파 (EEG/BCI) | ✅ |
+| Breath | 호흡/숨결 | ✅ |
+| Head Movement | 머리 움직임 | ✅ |
 
 ---
 
@@ -119,25 +119,39 @@ wia-aac-standard/
 │   └── WIA-AAC-OVERVIEW.md
 │
 ├── spec/                     ← 표준 스펙 (Phase별)
-│   ├── PHASE-1-SIGNAL-FORMAT.md
+│   ├── RESEARCH-PHASE-1.md   ← 센서 조사 결과
+│   ├── PHASE-1-SIGNAL-FORMAT.md ← ✅ 완료
 │   ├── PHASE-2-API-INTERFACE.md
 │   ├── PHASE-3-PROTOCOL.md
-│   └── PHASE-4-INTEGRATION.md
+│   ├── PHASE-4-INTEGRATION.md
+│   └── schemas/              ← JSON Schema 파일
+│       ├── wia-aac-signal-v1.schema.json
+│       ├── eye-tracker.schema.json
+│       ├── switch.schema.json
+│       ├── muscle-sensor.schema.json
+│       ├── brain-interface.schema.json
+│       ├── breath.schema.json
+│       └── head-movement.schema.json
 │
 ├── prompts/                  ← Claude Code 프롬프트
 │   ├── MASTER-PROMPT.md
 │   ├── PHASE-1-PROMPT.md
-│   ├── PHASE-2-PROMPT.md
-│   ├── PHASE-3-PROMPT.md
-│   └── PHASE-4-PROMPT.md
+│   └── ...
 │
-├── examples/                 ← 레퍼런스 구현
-│   ├── eye-tracker/
-│   ├── switch/
-│   ├── muscle-sensor/
-│   └── brain-interface/
+├── examples/                 ← 레퍼런스 구현 & 샘플 데이터
+│   ├── sample-data/          ← 예제 JSON 파일
+│   │   ├── eye-tracker-sample.json
+│   │   ├── switch-sample.json
+│   │   ├── muscle-sensor-sample.json
+│   │   ├── brain-interface-sample.json
+│   │   ├── breath-sample.json
+│   │   └── head-movement-sample.json
+│   └── validators/           ← 검증 스크립트
+│       ├── validate.ts
+│       ├── validate.py
+│       └── README.md
 │
-└── api/                      ← API 구현
+└── api/                      ← API 구현 (Phase 2)
     ├── core/
     ├── adapters/
     └── converters/
@@ -149,10 +163,18 @@ wia-aac-standard/
 
 | Phase | 내용 | 상태 |
 |:-----:|------|:----:|
-| **1** | Signal Format Standard | 🔄 진행 중 |
+| **1** | Signal Format Standard | ✅ 완료 |
 | **2** | API Interface Specification | ⏳ 예정 |
 | **3** | Communication Protocol | ⏳ 예정 |
 | **4** | WIA Ecosystem Integration | ⏳ 예정 |
+
+### Phase 1 산출물 (Deliverables)
+
+- `/spec/RESEARCH-PHASE-1.md` - 센서 조사 결과
+- `/spec/PHASE-1-SIGNAL-FORMAT.md` - 신호 형식 표준 스펙
+- `/spec/schemas/*.json` - JSON Schema 파일 (7개)
+- `/examples/sample-data/*.json` - 예제 데이터 파일 (6개)
+- `/examples/validators/` - 검증 스크립트 (TypeScript + Python)
 
 ---
 
