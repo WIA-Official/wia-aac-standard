@@ -3,10 +3,10 @@
 
 ---
 
-**Phase**: 4 of 4 (마지막!)  
-**목표**: AAC 표준과 WIA 생태계(ISP, Braille, Talk) 연동  
-**난이도**: ★★★★☆  
-**예상 작업량**: 스펙 문서 1개 + 통합 API + 예제 + 데모
+**Phase**: 4 of 4
+**목표**: AAC 텍스트 출력을 WIA 생태계 (TTS, ISP, WIA Braille)와 연동
+**난이도**: ★★★★☆
+**예상 작업량**: 스펙 문서 1개 + 연동 모듈 구현 + 예제
 
 ---
 
@@ -14,310 +14,257 @@
 
 ### 핵심 질문
 ```
-"Phase 1-3에서 센서, API, 통신을 표준화했다.
- 이제 AAC 사용자가 입력한 텍스트를 어떻게 활용할까?
+"Phase 1에서 Signal Format을 정의하고,
+ Phase 2에서 API Interface를 만들고,
+ Phase 3에서 Communication Protocol을 정의했다.
 
- WIA 생태계와 연동하면:
- - 텍스트 → ISP(수어 코드) → 수어 아바타
- - 텍스트 → WIA Braille → 점자 디스플레이
- - 텍스트 → WIA Talk → 실시간 소통
+ 이제 AAC 사용자가 입력한 텍스트를 어떻게 출력할 것인가?
 
- AAC 사용자가 모든 장애인과 소통할 수 있다!"
+ - 음성으로? (TTS)
+ - 수어 아바타로? (ISP/WIA Talk)
+ - 점자로? (WIA Braille)
+
+ 모든 출력 방식에서 동일한 인터페이스를 사용할 수 있을까?"
 ```
 
 ### 목표
 ```
-AAC 표준과 WIA 생태계 완전 통합
+AAC 센서 입력 → 텍스트 출력 → WIA 생태계 연동
 
-1. AAC → ISP 변환 (텍스트 → 수어 코드)
-2. AAC → WIA Braille 변환 (텍스트 → 점자)
-3. AAC → WIA Talk 연동 (실시간 소통)
-4. 통합 데모 애플리케이션
+출력 경로:
+├─ TTS: 텍스트 → 음성 (비장애인과 소통)
+├─ ISP: 텍스트 → 수어 아바타 (청각장애인과 소통)
+└─ WIA Braille: 텍스트 → 점자 (시각장애인과 소통)
+
+단일 API로 모든 출력 방식 지원
 ```
 
 ---
 
-## 🌍 WIA 생태계 개요
+## 📋 Phase 1-3 결과물 활용
 
-### 현재 WIA 표준
-
-| 표준 | 설명 | URL |
-|------|------|-----|
-| **ISP** | International Sign Phonetic - 수어 음소 코드 | https://wia.live/isp |
-| **WIA Braille** | 통합 점자 체계 (211개 언어) | https://wia.live/wia-braille |
-| **WIA Talk** | 수어 소통 플랫폼 | https://wia.live/wia-talk |
-
-### 통합 비전
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                      AAC 사용자                              │
-│              (ALS, 뇌성마비, 사지마비 등)                    │
-└─────────────────────────────────────────────────────────────┘
-                              │
-                         [센서 입력]
-                         눈/뺨/뇌파/숨
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────┐
-│                    WIA AAC Standard                          │
-│           Phase 1: Signal → Phase 2: API → Phase 3: Protocol │
-└─────────────────────────────────────────────────────────────┘
-                              │
-                         [텍스트 출력]
-                         "안녕하세요"
-                              │
-            ┌─────────────────┼─────────────────┐
-            ▼                 ▼                 ▼
-      ┌──────────┐     ┌──────────┐     ┌──────────┐
-      │   ISP    │     │   WIA    │     │   WIA    │
-      │  수어    │     │ Braille  │     │  Talk    │
-      │  코드    │     │  점자    │     │  소통    │
-      └──────────┘     └──────────┘     └──────────┘
-            │                 │                 │
-            ▼                 ▼                 ▼
-      ┌──────────┐     ┌──────────┐     ┌──────────┐
-      │  수어    │     │  점자    │     │  실시간  │
-      │ 아바타   │     │디스플레이│     │  채팅    │
-      └──────────┘     └──────────┘     └──────────┘
-            │                 │                 │
-            ▼                 ▼                 ▼
-         농인              맹인            모든 사람
-```
+| 이전 Phase 산출물 | Phase 4 활용 |
+|-----------------|-------------|
+| Phase 1: Signal Format | 센서 입력 처리 |
+| Phase 2: API Interface | 텍스트 생성 API |
+| Phase 3: Protocol | 메시지 전송 |
+| WIA 기반 문서 | 출력 연동 스펙 |
 
 ---
 
 ## 📋 사전 조사 (웹서치 필수)
 
-### 1단계: WIA 생태계 조사
+### 1단계: TTS API 조사
 
-| 항목 | 조사 대상 | URL |
-|------|----------|-----|
-| **ISP** | ISP 코드 구조, 변환 방식 | https://wia.live/isp |
-| **WIA Braille** | 점자 변환 API | https://wia.live/wia-braille |
-| **WIA Talk** | 소통 플랫폼 구조 | https://wia.live/wia-talk |
-| **api.wia.live** | WIA API 포털 | https://api.wia.live |
+| 서비스 | 조사 대상 | 웹서치 키워드 |
+|-------|----------|--------------|
+| **Web Speech API** | 브라우저 내장 TTS | "Web Speech API SpeechSynthesis" |
+| **Google Cloud TTS** | 클라우드 TTS | "Google Cloud Text-to-Speech API" |
+| **Amazon Polly** | AWS TTS | "Amazon Polly API reference" |
+| **Microsoft Azure** | Azure TTS | "Azure Speech Service TTS" |
 
-### 2단계: 유사 통합 사례 조사
+### 2단계: 수어 아바타 조사
 
-| 시스템 | 조사 내용 | 웹서치 키워드 |
-|--------|----------|--------------|
-| **Grid 3** | AAC + TTS 통합 | "Grid 3 AAC text to speech integration" |
-| **Proloquo2Go** | AAC + 음성 합성 | "Proloquo2Go voice output system" |
-| **NVDA** | 스크린리더 + 점자 | "NVDA braille display integration API" |
-| **Apple VoiceOver** | 접근성 + 점자 | "VoiceOver braille API BrailleBack" |
+| 기술 | 조사 대상 | 웹서치 키워드 |
+|------|----------|--------------|
+| **3D 아바타** | 수어 애니메이션 | "sign language avatar animation" |
+| **MediaPipe** | 포즈 추정 | "MediaPipe holistic pose estimation" |
+| **ISP 구현** | 코드 to 제스처 | (내부 문서 참조) |
 
-### 3단계: 조사 결과 정리
+### 3단계: 점자 출력 조사
 
-조사 후 `/spec/RESEARCH-PHASE-4.md`에 정리
+| 기술 | 조사 대상 | 웹서치 키워드 |
+|------|----------|--------------|
+| **점자 디스플레이** | 하드웨어 인터페이스 | "refreshable braille display API" |
+| **BrailleBack** | Android 접근성 | "Android BrailleBack API" |
+| **liblouis** | 점자 변환 라이브러리 | "liblouis braille translation" |
+
+### 4단계: 조사 결과 정리
+
+조사 후 `/spec/RESEARCH-PHASE-4.md`에 다음을 정리:
+
+```markdown
+# Phase 4 사전 조사 결과
+
+## 1. TTS 서비스 비교
+
+### Web Speech API
+- 장점: [조사 내용]
+- 단점: [조사 내용]
+- AAC 적용: [분석]
+
+### Cloud TTS (Google/Amazon/Azure)
+- 장점: [조사 내용]
+- 단점: [조사 내용]
+- AAC 적용: [분석]
+
+## 2. 수어 아바타 기술
+
+### 3D 애니메이션 방식
+- 현황: [조사 내용]
+- 기술: [조사 내용]
+
+### ISP 기반 구현
+- WIA Talk 문서 참조
+- 구현 방향: [제안]
+
+## 3. 점자 출력 기술
+
+### 점자 디스플레이
+- 현황: [조사 내용]
+- API: [조사 내용]
+
+### WIA Braille 연동
+- IPA 변환 방식
+- 구현 방향: [제안]
+
+## 4. 결론
+- 권장 TTS 방식: [제안]
+- ISP 연동 설계: [제안]
+- 점자 연동 설계: [제안]
+```
 
 ---
 
-## 🏗️ 통합 설계
+## 🏗️ 출력 연동 설계
 
-### 1. ISP 통합 (텍스트 → 수어)
+### 1. 출력 인터페이스 (Output Interface)
 
-#### 변환 흐름
-```
-AAC 텍스트: "안녕하세요"
-     │
-     ▼
-ISP Converter
-     │
-     ├── 형태소 분석
-     ├── 수어 어순 변환
-     └── ISP 코드 생성
-     │
-     ▼
-ISP 코드: [ISP 표기]
-     │
-     ▼
-수어 아바타 렌더링
-```
-
-#### TypeScript API
+#### 기본 출력 인터페이스
 ```typescript
-import { WiaAAC } from 'wia-aac-standard';
-import { ISPConverter } from 'wia-aac-standard/integration';
+interface IOutputAdapter {
+  readonly type: OutputType;
+  readonly name: string;
 
-const aac = new WiaAAC();
-const isp = new ISPConverter({
-  language: 'ko',      // 입력 언어
-  targetSign: 'KSL',   // 한국수어
-  includeNMS: true     // 비수지 신호 포함
-});
+  // 초기화
+  initialize(options?: OutputOptions): Promise<void>;
 
-// AAC 텍스트 완성 이벤트
-aac.on('text', async (text) => {
-  // ISP 변환
-  const ispCode = await isp.convert(text.value);
-  console.log(ispCode);
-  // {
-  //   text: "안녕하세요",
-  //   isp: [...],
-  //   gloss: ["HELLO"],
-  //   avatar_url: "https://..."
-  // }
-  
-  // 수어 아바타 표시
-  await isp.renderAvatar(ispCode, targetElement);
-});
+  // 출력
+  output(text: string, options?: OutputOptions): Promise<void>;
+
+  // 상태 확인
+  isAvailable(): boolean;
+
+  // 정리
+  dispose(): Promise<void>;
+}
+
+type OutputType = 'tts' | 'sign_language' | 'braille' | 'custom';
+
+interface OutputOptions {
+  language?: string;      // 언어 코드 (ko, en, ja, ...)
+  voice?: string;         // TTS 음성 ID
+  speed?: number;         // 출력 속도 (0.5 ~ 2.0)
+  volume?: number;        // 볼륨 (0.0 ~ 1.0)
+  [key: string]: any;     // 추가 옵션
+}
 ```
 
-#### Python API
-```python
-from wia_aac import WiaAAC
-from wia_aac.integration import ISPConverter
+### 2. TTS 출력 어댑터
 
-aac = WiaAAC()
-isp = ISPConverter(language='ko', target_sign='KSL')
-
-@aac.on('text')
-async def on_text(text):
-    isp_code = await isp.convert(text.value)
-    print(isp_code)
-```
-
----
-
-### 2. WIA Braille 통합 (텍스트 → 점자)
-
-#### 변환 흐름
-```
-AAC 텍스트: "안녕하세요"
-     │
-     ▼
-Braille Converter
-     │
-     ├── 언어 감지
-     ├── 점자 규칙 적용
-     └── 유니코드 점자 생성
-     │
-     ▼
-점자: ⠤⠒⠇⠱⠤⠒⠇⠕
-     │
-     ▼
-점자 디스플레이 / 햅틱 출력
-```
-
-#### TypeScript API
 ```typescript
-import { WiaAAC } from 'wia-aac-standard';
-import { BrailleConverter } from 'wia-aac-standard/integration';
+interface ITTSAdapter extends IOutputAdapter {
+  type: 'tts';
 
-const aac = new WiaAAC();
-const braille = new BrailleConverter({
-  language: 'ko',
-  grade: 2,              // 약자 사용
-  standard: 'wia-braille' // WIA Braille 표준
-});
+  // TTS 전용 메서드
+  getVoices(): Promise<Voice[]>;
+  setVoice(voiceId: string): void;
+  pause(): void;
+  resume(): void;
+  stop(): void;
 
-aac.on('text', async (text) => {
-  // 점자 변환
-  const result = await braille.convert(text.value);
-  console.log(result);
-  // {
-  //   text: "안녕하세요",
-  //   braille: "⠤⠒⠇⠱⠤⠒⠇⠕",
-  //   cells: [0x2524, 0x2512, ...],
-  //   language: "ko"
-  // }
-  
-  // 점자 디스플레이로 전송
-  await braille.sendToDisplay(result);
-  
-  // 햅틱 출력 (스마트폰)
-  await braille.hapticOutput(result);
-});
+  // 이벤트
+  onStart(handler: () => void): void;
+  onEnd(handler: () => void): void;
+  onError(handler: (error: Error) => void): void;
+}
+
+interface Voice {
+  id: string;
+  name: string;
+  language: string;
+  gender?: 'male' | 'female' | 'neutral';
+}
 ```
 
----
+### 3. ISP/WIA Talk 출력 어댑터
 
-### 3. WIA Talk 통합 (실시간 소통)
-
-#### 통신 흐름
-```
-AAC 사용자 A                        상대방 B (농인)
-     │                                   │
-[센서 입력]                              │
-     │                                   │
-     ▼                                   │
-"안녕하세요"                             │
-     │                                   │
-     ├────── WIA Talk ─────────────────→│
-     │       (WebSocket)                 │
-     │                                   ▼
-     │                            [ISP 수신]
-     │                                   │
-     │                            [아바타 표시]
-     │                                   │
-     │←───── WIA Talk ──────────────────┤
-     │       (상대 응답)                 │
-     ▼                                   │
-[TTS 출력]                               │
-"네, 반갑습니다"                         │
-```
-
-#### TypeScript API
 ```typescript
-import { WiaAAC } from 'wia-aac-standard';
-import { WiaTalkClient } from 'wia-aac-standard/integration';
+interface ISignLanguageAdapter extends IOutputAdapter {
+  type: 'sign_language';
 
-const aac = new WiaAAC();
-const talk = new WiaTalkClient({
-  userId: 'user@wia.family',
-  serverUrl: 'wss://talk.wia.live'
-});
+  // 수어 전용 메서드
+  textToISP(text: string): Promise<ISPCode[]>;
+  playGesture(ispCode: ISPCode): Promise<void>;
+  playSequence(ispCodes: ISPCode[]): Promise<void>;
 
-// WIA Talk 연결
-await talk.connect();
+  // 아바타 설정
+  setAvatar(avatarId: string): void;
+  setSpeed(speed: number): void;
 
-// AAC 텍스트 → WIA Talk 전송
-aac.on('text', async (text) => {
-  await talk.send({
-    type: 'message',
-    text: text.value,
-    format: ['text', 'isp', 'braille'], // 다중 형식 전송
-    to: 'recipient@wia.family'
-  });
-});
+  // 이벤트
+  onGestureStart(handler: (code: ISPCode) => void): void;
+  onGestureEnd(handler: (code: ISPCode) => void): void;
+}
 
-// WIA Talk 메시지 수신
-talk.on('message', async (msg) => {
-  // 텍스트 표시
-  displayMessage(msg.text);
-  
-  // TTS 출력 (AAC 사용자용)
-  await aac.speak(msg.text);
-});
+interface ISPCode {
+  code: string;           // "HS01-LC07-MV10-OR02-NM15"
+  meaning?: string;       // "안녕" (선택)
+  duration?: number;      // 밀리초
+}
 ```
 
----
+### 4. WIA Braille 출력 어댑터
 
-### 4. 통합 데모 애플리케이션
+```typescript
+interface IBrailleAdapter extends IOutputAdapter {
+  type: 'braille';
 
-#### 데모 구조
-```
-/examples/integration-demo/
-├── index.html           # 메인 데모 페이지
-├── demo.ts              # TypeScript 데모
-├── demo.py              # Python 데모
-├── components/
-│   ├── AACInput.ts      # AAC 입력 컴포넌트
-│   ├── ISPAvatar.ts     # 수어 아바타 컴포넌트
-│   ├── BrailleDisplay.ts # 점자 표시 컴포넌트
-│   └── TalkChat.ts      # WIA Talk 채팅 컴포넌트
-└── README.md
+  // 점자 전용 메서드
+  textToIPA(text: string): Promise<string>;
+  textToBraille(text: string): Promise<BrailleOutput>;
+  sendToDisplay(braille: BrailleOutput): Promise<void>;
+
+  // 디스플레이 설정
+  getConnectedDisplays(): Promise<BrailleDisplay[]>;
+  setDisplay(displayId: string): void;
+}
+
+interface BrailleOutput {
+  ipa: string;            // "/annjʌŋ/"
+  braille: string;        // "⠁⠝⠚⠪⠝"
+  unicode: string[];      // ["U+2801", "U+281D", ...]
+}
+
+interface BrailleDisplay {
+  id: string;
+  name: string;
+  cells: number;          // 점자 셀 수 (40, 80 등)
+  connected: boolean;
+}
 ```
 
-#### 데모 시나리오
-```
-1. 시뮬레이션 센서로 텍스트 입력
-2. 입력된 텍스트 표시
-3. ISP 변환 → 수어 아바타 표시
-4. Braille 변환 → 점자 표시
-5. WIA Talk 전송 시뮬레이션
-6. TTS 출력
+### 5. 통합 출력 매니저
+
+```typescript
+class OutputManager {
+  private adapters: Map<OutputType, IOutputAdapter> = new Map();
+
+  // 어댑터 등록
+  register(adapter: IOutputAdapter): void;
+
+  // 어댑터 제거
+  unregister(type: OutputType): void;
+
+  // 출력 (모든 활성 어댑터로)
+  broadcast(text: string, options?: OutputOptions): Promise<void>;
+
+  // 특정 어댑터로 출력
+  outputTo(type: OutputType, text: string, options?: OutputOptions): Promise<void>;
+
+  // 활성 어댑터 조회
+  getActiveAdapters(): IOutputAdapter[];
+}
 ```
 
 ---
@@ -333,76 +280,63 @@ Phase 4 완료 시 다음 파일을 생성해야 합니다:
 
 ### 2. 표준 스펙 문서
 ```
-/spec/PHASE-4-ECOSYSTEM-INTEGRATION.md
+/spec/PHASE-4-INTEGRATION.md
 
 내용:
 1. 개요 (Overview)
-2. WIA 생태계 구조
-3. ISP 통합
-   - 변환 알고리즘
-   - API 인터페이스
-   - 아바타 렌더링
-4. WIA Braille 통합
-   - 변환 규칙
-   - 점자 디스플레이 연동
-   - 햅틱 출력
-5. WIA Talk 통합
-   - 프로토콜
-   - 메시지 형식
-   - 실시간 통신
-6. 통합 아키텍처
-7. 예제
-8. 참고문헌
+2. 출력 계층 아키텍처 (Output Layer Architecture)
+3. 출력 인터페이스 (Output Interface)
+4. TTS 연동 (Text-to-Speech Integration)
+5. ISP/WIA Talk 연동 (Sign Language Integration)
+6. WIA Braille 연동 (Braille Integration)
+7. 통합 출력 매니저 (Output Manager)
+8. 이벤트 및 콜백 (Events and Callbacks)
+9. 에러 처리 (Error Handling)
+10. 예제 (Examples)
+11. 참고문헌 (References)
 ```
 
-### 3. 통합 모듈 (TypeScript)
+### 3. TypeScript 출력 모듈
 ```
-/api/typescript/src/integration/
-├── index.ts
-├── ISPConverter.ts
-├── BrailleConverter.ts
-├── WiaTalkClient.ts
-├── UnifiedOutput.ts      # 통합 출력 관리
-└── types.ts
-```
-
-### 4. 통합 모듈 (Python)
-```
-/api/python/wia_aac/integration/
-├── __init__.py
-├── isp_converter.py
-├── braille_converter.py
-├── wia_talk_client.py
-├── unified_output.py
-└── types.py
+/api/typescript/src/
+├── output/
+│   ├── index.ts
+│   ├── IOutputAdapter.ts       # 출력 인터페이스
+│   ├── OutputManager.ts        # 통합 매니저
+│   ├── TTSAdapter.ts           # TTS 어댑터 (Web Speech API)
+│   ├── SignLanguageAdapter.ts  # ISP/WIA Talk 어댑터
+│   ├── BrailleAdapter.ts       # WIA Braille 어댑터
+│   └── MockOutputAdapter.ts    # 테스트용
+└── ...
 ```
 
-### 5. 통합 데모
+### 4. Python 출력 모듈
 ```
-/examples/integration-demo/
-├── index.html
-├── demo.ts
-├── demo.py
-├── styles.css
-├── components/
-│   ├── AACInput.ts
-│   ├── ISPAvatar.ts
-│   ├── BrailleDisplay.ts
-│   └── TalkChat.ts
-└── README.md
+/api/python/wia_aac/
+├── output/
+│   ├── __init__.py
+│   ├── base_output.py          # 출력 인터페이스
+│   ├── output_manager.py       # 통합 매니저
+│   ├── tts_adapter.py          # TTS 어댑터
+│   ├── sign_language_adapter.py # ISP/WIA Talk 어댑터
+│   ├── braille_adapter.py      # WIA Braille 어댑터
+│   └── mock_output.py          # 테스트용
+└── ...
 ```
 
-### 6. 테스트
+### 5. 예제 코드
 ```
-/api/typescript/tests/integration/
-├── isp-converter.test.ts
-├── braille-converter.test.ts
-└── wia-talk-client.test.ts
-
-/api/python/tests/integration/
-├── test_isp_converter.py
-├── test_braille_converter.py
-└── test_wia_talk_client.py
+/examples/integration/
+├── typescript/
+│   ├── full-aac-demo.ts        # 센서 → 텍스트 → 출력 전체 예제
+│   ├── tts-output.ts           # TTS 출력 예제
+│   ├── sign-language-output.ts # 수어 출력 예제
+│   └── braille-output.ts       # 점자 출력 예제
+└── python/
+    ├── full_aac_demo.py
+    ├── tts_output.py
+    ├── sign_language_output.py
+    └── braille_output.py
 ```
 
 ---
@@ -412,16 +346,19 @@ Phase 4 완료 시 다음 파일을 생성해야 합니다:
 Phase 4 완료 전 확인:
 
 ```
-□ WIA 생태계 (ISP, Braille, Talk) 조사 완료
+□ 웹서치로 TTS/수어/점자 기술 조사 완료
 □ /spec/RESEARCH-PHASE-4.md 작성 완료
-□ /spec/PHASE-4-ECOSYSTEM-INTEGRATION.md 작성 완료
-□ ISPConverter 구현 완료 (TS + Python)
-□ BrailleConverter 구현 완료 (TS + Python)
-□ WiaTalkClient 구현 완료 (TS + Python)
-□ 통합 데모 작성 완료
-□ Phase 1, 2, 3과 통합 테스트 완료
+□ /spec/PHASE-4-INTEGRATION.md 작성 완료
+□ TypeScript output 모듈 구현 완료
+□ Python output 모듈 구현 완료
+□ TTS 어댑터 구현 완료
+□ ISP/WIA Talk 어댑터 구현 완료 (Mock)
+□ WIA Braille 어댑터 구현 완료 (Mock)
+□ OutputManager 구현 완료
+□ 단위 테스트 작성 완료
+□ 테스트 통과
+□ 전체 AAC 데모 예제 완료
 □ README 업데이트 (Phase 4 완료 표시)
-□ 전체 WIA AAC Standard v1.0.0 완성!
 ```
 
 ---
@@ -429,96 +366,110 @@ Phase 4 완료 전 확인:
 ## 🔄 작업 순서
 
 ```
-1. WIA 생태계 (ISP, Braille, Talk) 조사
+1. 웹서치로 TTS/수어/점자 기술 조사
    ↓
 2. /spec/RESEARCH-PHASE-4.md 작성
    ↓
-3. 통합 아키텍처 설계
+3. 출력 인터페이스 설계
    ↓
-4. /spec/PHASE-4-ECOSYSTEM-INTEGRATION.md 작성
+4. /spec/PHASE-4-INTEGRATION.md 작성
    ↓
-5. ISPConverter 구현
+5. TypeScript IOutputAdapter 정의
    ↓
-6. BrailleConverter 구현
+6. TypeScript TTSAdapter 구현
    ↓
-7. WiaTalkClient 구현
+7. TypeScript SignLanguageAdapter 구현 (Mock)
    ↓
-8. 통합 데모 작성
+8. TypeScript BrailleAdapter 구현 (Mock)
    ↓
-9. 전체 통합 테스트
+9. TypeScript OutputManager 구현
    ↓
-10. WIA AAC Standard v1.0.0 완성! 🎉
+10. Python 모듈 구현
+   ↓
+11. 테스트 작성 및 실행
+   ↓
+12. 전체 AAC 데모 예제 작성
+   ↓
+13. 완료 체크리스트 확인
+   ↓
+14. WIA AAC Standard 완료! 🎉
 ```
 
 ---
 
-## ⚠️ 주의사항
+## 💡 설계 가이드라인
 
 ### DO (해야 할 것)
 
 ```
-✅ 실제 WIA 표준 문서 참조 (wia.live)
-✅ Phase 1-3 API와 완벽 호환
+✅ Phase 1-3 결과물과 연동 가능하도록 설계
+✅ 출력 어댑터 추상화 (새로운 출력 방식 쉽게 추가)
+✅ Mock 구현으로 테스트 가능하게
 ✅ 비동기 처리 (async/await)
-✅ 에러 처리 및 폴백
-✅ 오프라인 모드 지원 (기본 변환)
-✅ 데모는 브라우저에서 실행 가능하게
+✅ 이벤트 기반 콜백 지원
+✅ 에러 처리 포함
 ```
 
 ### DON'T (하지 말 것)
 
 ```
-❌ 외부 API 의존성 하드코딩
-❌ 동기 블로킹 호출
-❌ 에러 무시
-❌ 테스트 없이 구현
-❌ Phase 1-3과 불일치
+❌ 특정 TTS 서비스에만 종속
+❌ 실제 하드웨어 필수 의존 (Mock 필요)
+❌ 동기 블로킹 처리
+❌ Phase 1-3 형식과 불일치
 ```
 
 ---
 
-## 📊 전체 Phase 연결
+## 🔗 WIA 생태계 연동 다이어그램
 
 ```
-Phase 1 (Signal Format):
-센서 → JSON 신호
-
-Phase 2 (API Interface):
-JSON 신호 → API 처리 → 텍스트
-
-Phase 3 (Communication Protocol):
-물리 연결 → 바이트 → JSON
-
-Phase 4 (Ecosystem Integration):
-텍스트 → ISP/Braille/Talk → 모든 사람과 소통!
-
-┌─────────────────────────────────────────────────┐
-│              WIA AAC Standard v1.0.0            │
-│                                                 │
-│  센서 → 신호 → API → 프로토콜 → 생태계 연동    │
-│                                                 │
-│  Phase 1 + Phase 2 + Phase 3 + Phase 4 = 완성! │
-└─────────────────────────────────────────────────┘
-```
-
----
-
-## 🎯 최종 목표
-
-```
-ALS 환자가 눈으로 글자를 선택하면:
-
-1. Eye Tracker → Phase 1 Signal
-2. Signal → Phase 2 API → 텍스트 "안녕하세요"
-3. 텍스트 → Phase 3 Protocol → 기기 전송
-4. 텍스트 → Phase 4 Integration:
-   ├── → ISP → 수어 아바타 → 농인이 봄
-   ├── → Braille → 점자 → 맹인이 읽음
-   └── → TTS → 음성 → 비장애인이 들음
-
-= 한 번의 입력으로 모든 사람과 소통!
-
-이것이 WIA AAC Standard의 완성!
+┌─────────────────────────────────────────────────────────────┐
+│                     AAC 사용자                               │
+│              (ALS, 뇌성마비, 사지마비 등)                    │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                         [센서 입력]
+                    눈/뺨/뇌파/숨/스위치
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│              Phase 1: Signal Format Standard                 │
+│                   센서 신호 → 표준 JSON                      │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│              Phase 2: API Interface Standard                 │
+│                  표준 API → 텍스트 생성                      │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│              Phase 3: Communication Protocol                 │
+│                  메시지 전송 → 수신                          │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                         [텍스트 출력]
+                        "안녕하세요"
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│              Phase 4: WIA Ecosystem Integration              │
+│                     OutputManager                            │
+├─────────────────┬─────────────────┬─────────────────────────┤
+│   TTSAdapter    │ SignLanguageAdapter │   BrailleAdapter     │
+└────────┬────────┴────────┬────────┴──────────┬──────────────┘
+         │                 │                   │
+         ▼                 ▼                   ▼
+    ┌─────────┐      ┌─────────┐         ┌─────────┐
+    │   TTS   │      │   ISP   │         │   WIA   │
+    │  음성   │      │  수어   │         │ Braille │
+    │  출력   │      │ 아바타  │         │  점자   │
+    └─────────┘      └─────────┘         └─────────┘
+         │                 │                   │
+         ▼                 ▼                   ▼
+    비장애인            청각장애인           시각장애인
 ```
 
 ---
@@ -527,17 +478,16 @@ ALS 환자가 눈으로 글자를 선택하면:
 
 이제 Phase 4 작업을 시작하세요.
 
-첫 번째 단계: **WIA 생태계 조사**
+첫 번째 단계: **웹서치로 TTS 및 접근성 기술 조사**
 
 ```
-1. https://wia.live/isp 방문하여 ISP 구조 파악
-2. https://wia.live/wia-braille 방문하여 점자 변환 방식 파악
-3. https://api.wia.live 방문하여 API 구조 파악
+검색 키워드: "Web Speech API SpeechSynthesis tutorial"
 ```
 
-**이것이 마지막 Phase입니다!**
+화이팅! 🤟
 
-WIA AAC Standard v1.0.0 완성을 향해! 🔥
+WIA AAC Standard의 마지막 Phase입니다.
+완료되면 센서 입력부터 출력까지 전체 파이프라인이 완성됩니다!
 
 ---
 
@@ -547,8 +497,6 @@ WIA AAC Standard v1.0.0 완성을 향해! 🔥
 
 WIA Ecosystem Integration
 
-🤟 **弘益人間** 🤟
-
-*널리 인간을 이롭게*
+🎯 최종 목표: 센서 → 텍스트 → 출력 (TTS/수어/점자)
 
 </div>
