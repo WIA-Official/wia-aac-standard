@@ -178,7 +178,7 @@ wia-aac-standard/
 |:-----:|------|:----:|
 | **1** | Signal Format Standard | ✅ 완료 |
 | **2** | API Interface Specification | ✅ 완료 |
-| **3** | Communication Protocol | ⏳ 예정 |
+| **3** | Communication Protocol | ✅ 완료 |
 | **4** | WIA Ecosystem Integration | ⏳ 예정 |
 
 ### Phase 1 산출물 (Deliverables)
@@ -195,6 +195,16 @@ wia-aac-standard/
 - `/api/typescript/` - TypeScript API 라이브러리
 - `/api/python/` - Python API 라이브러리
 - `/examples/api-usage/` - API 사용 예제 (TypeScript + Python)
+
+### Phase 3 산출물 (Deliverables)
+
+- `/spec/RESEARCH-PHASE-3.md` - 통신 프로토콜 조사 결과
+- `/spec/PHASE-3-PROTOCOL.md` - 통신 프로토콜 표준 스펙
+- `/spec/schemas/wia-aac-protocol-v1.schema.json` - 메시지 형식 스키마
+- `/api/typescript/src/protocol/` - TypeScript Protocol 모듈
+- `/api/typescript/src/transport/` - TypeScript Transport 모듈
+- `/api/python/wia_aac/protocol/` - Python Protocol 모듈
+- `/api/python/wia_aac/transport/` - Python Transport 모듈
 
 ---
 

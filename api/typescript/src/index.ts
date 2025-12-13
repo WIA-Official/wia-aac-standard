@@ -31,6 +31,12 @@ export {
   HeadMovementAdapter
 } from './adapters';
 
+// Protocol (Phase 3)
+export * from './protocol';
+
+// Transport (Phase 3)
+export * from './transport';
+
 // Version
 export const VERSION = '1.0.0';
 
