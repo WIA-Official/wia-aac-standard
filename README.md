@@ -146,15 +146,28 @@ wia-aac-standard/
 │   │   ├── brain-interface-sample.json
 │   │   ├── breath-sample.json
 │   │   └── head-movement-sample.json
-│   └── validators/           ← 검증 스크립트
-│       ├── validate.ts
-│       ├── validate.py
-│       └── README.md
+│   ├── validators/           ← 검증 스크립트
+│   │   ├── validate.ts
+│   │   ├── validate.py
+│   │   └── README.md
+│   └── api-usage/            ← API 사용 예제
+│       ├── typescript-example.ts
+│       ├── python-example.py
+│       └── mock-testing-example.py
 │
-└── api/                      ← API 구현 (Phase 2)
-    ├── core/
-    ├── adapters/
-    └── converters/
+└── api/                      ← API 구현 (Phase 2) ✅ 완료
+    ├── typescript/           ← TypeScript API 라이브러리
+    │   ├── src/
+    │   │   ├── types/        ← 타입 정의
+    │   │   ├── core/         ← 핵심 클래스
+    │   │   └── adapters/     ← 센서 어댑터
+    │   └── tests/
+    └── python/               ← Python API 라이브러리
+        ├── wia_aac/
+        │   ├── types/        ← 타입 정의
+        │   ├── core/         ← 핵심 클래스
+        │   └── adapters/     ← 센서 어댑터
+        └── tests/
 ```
 
 ---
@@ -164,7 +177,7 @@ wia-aac-standard/
 | Phase | 내용 | 상태 |
 |:-----:|------|:----:|
 | **1** | Signal Format Standard | ✅ 완료 |
-| **2** | API Interface Specification | ⏳ 예정 |
+| **2** | API Interface Specification | ✅ 완료 |
 | **3** | Communication Protocol | ⏳ 예정 |
 | **4** | WIA Ecosystem Integration | ⏳ 예정 |
 
@@ -175,6 +188,13 @@ wia-aac-standard/
 - `/spec/schemas/*.json` - JSON Schema 파일 (7개)
 - `/examples/sample-data/*.json` - 예제 데이터 파일 (6개)
 - `/examples/validators/` - 검증 스크립트 (TypeScript + Python)
+
+### Phase 2 산출물 (Deliverables)
+
+- `/spec/PHASE-2-API-INTERFACE.md` - API 인터페이스 표준 스펙
+- `/api/typescript/` - TypeScript API 라이브러리
+- `/api/python/` - Python API 라이브러리
+- `/examples/api-usage/` - API 사용 예제 (TypeScript + Python)
 
 ---
 
